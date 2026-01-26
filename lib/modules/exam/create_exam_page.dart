@@ -23,7 +23,7 @@ class CreateExamPage extends GetView<ExamController> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tạo bài kiểm tra'),
+        title: Text('create_exam'.tr),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: firestoreService.getAllDecks(),
@@ -41,19 +41,19 @@ class CreateExamPage extends GetView<ExamController> {
                   Icon(Icons.folder_off, size: 80, color: Colors.grey[400]),
                   const SizedBox(height: 16),
                   Text(
-                    'Chưa có bộ thẻ nào',
+                    'no_decks'.tr,
                     style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Tạo bộ thẻ trước khi tạo bài kiểm tra',
+                    'create_deck_before_exam'.tr,
                     style: TextStyle(color: Colors.grey[500]),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton.icon(
                     onPressed: () => Get.offAllNamed(Routes.HOME),
                     icon: const Icon(Icons.add),
-                    label: const Text('Tạo bộ thẻ'),
+                    label: Text('create_deck'.tr),
                   ),
                 ],
               ),
@@ -69,8 +69,8 @@ class CreateExamPage extends GetView<ExamController> {
                 TextField(
                   controller: titleController,
                   decoration: InputDecoration(
-                    labelText: 'Tên bài kiểm tra',
-                    hintText: 'VD: Kiểm tra từ vựng Unit 1',
+                    labelText: 'exam_title'.tr,
+                    hintText: 'exam_title_hint'.tr,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -83,8 +83,8 @@ class CreateExamPage extends GetView<ExamController> {
                   controller: descController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    labelText: 'Mô tả (tùy chọn)',
-                    hintText: 'VD: Làm trong 15 phút',
+                    labelText: 'description_optional'.tr,
+                    hintText: 'exam_desc_hint'.tr,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -94,7 +94,7 @@ class CreateExamPage extends GetView<ExamController> {
 
                 // Time limit
                 Text(
-                  '⏱️ Giới hạn thời gian:',
+                  '⏱️ ${'time_limit'.tr}:',
                   style: Theme.of(context).textTheme.titleMedium,
                 ).animate().fadeIn(delay: 150.ms),
                 const SizedBox(height: 12),
@@ -105,8 +105,8 @@ class CreateExamPage extends GetView<ExamController> {
                         final isSelected = timeLimitMinutes.value == minutes;
                         return ChoiceChip(
                           label: Text(minutes == 0
-                              ? 'Không giới hạn'
-                              : '$minutes phút'),
+                              ? 'no_limit'.tr
+                              : '$minutes ${'minutes'.tr}'),
                           selected: isSelected,
                           onSelected: (_) => timeLimitMinutes.value = minutes,
                         );
@@ -116,23 +116,21 @@ class CreateExamPage extends GetView<ExamController> {
 
                 // Shuffle options
                 Text(
-                  '🔀 Xáo trộn:',
+                  '🔀 ${'shuffle'.tr}:',
                   style: Theme.of(context).textTheme.titleMedium,
                 ).animate().fadeIn(delay: 250.ms),
                 const SizedBox(height: 8),
                 Obx(() => Column(
                       children: [
                         SwitchListTile(
-                          title: const Text('Xáo trộn thứ tự câu hỏi'),
-                          subtitle:
-                              const Text('Mỗi học sinh nhận thứ tự khác nhau'),
+                          title: Text('shuffle_questions'.tr),
+                          subtitle: Text('shuffle_questions_subtitle'.tr),
                           value: shuffleQuestions.value,
                           onChanged: (v) => shuffleQuestions.value = v,
                         ),
                         SwitchListTile(
-                          title: const Text('Xáo trộn đáp án'),
-                          subtitle: const Text(
-                              'Thứ tự A, B, C, D khác nhau cho mỗi học sinh'),
+                          title: Text('shuffle_options'.tr),
+                          subtitle: Text('shuffle_options_subtitle'.tr),
                           value: shuffleOptions.value,
                           onChanged: (v) => shuffleOptions.value = v,
                         ),
@@ -142,7 +140,7 @@ class CreateExamPage extends GetView<ExamController> {
 
                 // Select deck
                 Text(
-                  'Chọn bộ thẻ:',
+                  'select_deck_label'.tr,
                   style: Theme.of(context).textTheme.titleMedium,
                 ).animate().fadeIn(delay: 350.ms),
                 const SizedBox(height: 12),
@@ -179,7 +177,7 @@ class CreateExamPage extends GetView<ExamController> {
                             subtitle: Text(
                               (data['description']?.isNotEmpty ?? false)
                                   ? data['description']
-                                  : '${data['cardCount'] ?? 0} thẻ',
+                                  : '${data['cardCount'] ?? 0} ${'cards'.tr}',
                             ),
                             trailing: isSelected
                                 ? Icon(Icons.check_circle,
@@ -209,7 +207,7 @@ class CreateExamPage extends GetView<ExamController> {
                             const Icon(Icons.check_circle, color: Colors.green),
                             const SizedBox(width: 12),
                             Text(
-                              '${controller.flashcards.length} câu hỏi sẽ được tạo',
+                              '${controller.flashcards.length} ${'questions_will_be_created'.tr}',
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.green),
@@ -245,8 +243,8 @@ class CreateExamPage extends GetView<ExamController> {
                               if (examId != null) {
                                 Get.back();
                                 Get.snackbar(
-                                  'Thành công',
-                                  'Bài kiểm tra đã được tạo! Bật hiển thị để học sinh làm bài.',
+                                  'success'.tr,
+                                  'exam_created_success'.tr,
                                   snackPosition: SnackPosition.TOP,
                                   backgroundColor: Colors.green.withAlpha(200),
                                   colorText: Colors.white,
@@ -265,8 +263,8 @@ class CreateExamPage extends GetView<ExamController> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Tạo bài kiểm tra',
-                              style: TextStyle(fontSize: 16)),
+                          : Text('create_exam'.tr,
+                              style: const TextStyle(fontSize: 16)),
                     )).animate().fadeIn(delay: 400.ms),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -6,7 +7,9 @@ import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../app/services/auth_service.dart';
 import '../../app/services/firestore_service.dart';
+import '../../app/services/storage_service.dart';
 import '../../app/routes/app_routes.dart';
+import 'widgets/announcement_post_dialog.dart';
 
 /// Classroom Detail Page - Shows classroom content with tabs
 class ClassroomDetailPage extends StatefulWidget {
@@ -32,7 +35,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     super.initState();
     final args = Get.arguments as Map<String, dynamic>;
     classroomId = args['id'];
-    classroomName = args['name'] ?? 'Lớp học';
+    classroomName = args['name'] ?? 'classrooms'.tr;
     inviteCode = args['inviteCode'] ?? '';
     isTeacher = _authService.isTeacher;
     _tabController = TabController(length: isTeacher ? 5 : 4, vsync: this);
@@ -59,7 +62,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
             Text(classroomName,
                 style: const TextStyle(fontWeight: FontWeight.bold)),
             if (isTeacher)
-              Text('Mã: $inviteCode',
+              Text('${'invite_code'.tr}: $inviteCode',
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w400)),
           ],
@@ -81,11 +84,11 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
           indicatorColor: Colors.white,
           indicatorWeight: 3,
           tabs: [
-            const Tab(text: 'Thông báo'),
-            const Tab(text: 'Bài học'),
-            const Tab(text: 'Kiểm tra'),
-            const Tab(text: 'Thảo luận'),
-            if (isTeacher) const Tab(text: 'Điểm'),
+            Tab(text: 'announcements'.tr),
+            Tab(text: 'decks'.tr),
+            Tab(text: 'exams'.tr),
+            Tab(text: 'chat'.tr),
+            if (isTeacher) Tab(text: 'scoreboard'.tr),
           ],
         ),
       ),
@@ -105,11 +108,11 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
   void _showInviteCode(BuildContext context) {
     Get.dialog(
       AlertDialog(
-        title: const Text('Mã mời lớp học'),
+        title: Text('invite_code'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Chia sẻ mã này cho học sinh:'),
+            Text('join_classroom_hint'.tr),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
@@ -134,13 +137,13 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
             onPressed: () {
               Clipboard.setData(ClipboardData(text: inviteCode));
               Get.back();
-              Get.snackbar('Đã sao chép', 'Mã lớp: $inviteCode');
+              Get.snackbar('copied'.tr, '${'invite_code'.tr}: $inviteCode');
             },
-            child: const Text('Sao chép'),
+            child: Text('copied'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(),
-            child: const Text('Đóng'),
+            child: Text('close'.tr),
           ),
         ],
       ),
@@ -157,7 +160,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
             child: ElevatedButton.icon(
               onPressed: _postAnnouncement,
               icon: const Icon(Icons.add),
-              label: const Text('Đăng thông báo'),
+              label: Text('post_announcement'.tr),
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -180,7 +183,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                       Icon(Icons.campaign_outlined,
                           size: 64, color: Colors.grey[400]),
                       const SizedBox(height: 16),
-                      Text('Chưa có thông báo',
+                      Text('no_announcements'.tr,
                           style: TextStyle(color: Colors.grey[600])),
                     ],
                   ),
@@ -208,9 +211,15 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
       String id, Map<String, dynamic> data, int index) {
     final title = data['title'] ?? '';
     final content = data['content'] ?? '';
-    final createdByName = data['createdByName'] ?? 'Giáo viên';
+    final createdByName = data['createdByName'] ?? 'teacher'.tr;
     final avatar = data['createdByAvatar'];
     final createdAt = (data['createdAt'] as Timestamp?)?.toDate();
+    final imageUrls = data['imageUrls'] != null
+        ? List<String>.from(data['imageUrls'])
+        : <String>[];
+    final attachments = data['attachments'] != null
+        ? List<Map<String, dynamic>>.from(data['attachments'])
+        : <Map<String, dynamic>>[];
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -247,6 +256,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                   ),
               ],
             ),
+            const SizedBox(height: 12),
             Text(title,
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -254,6 +264,19 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
               const SizedBox(height: 6),
               Text(content, style: TextStyle(color: Colors.grey[700])),
             ],
+
+            // Display images
+            if (imageUrls.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _buildImageGrid(imageUrls),
+            ],
+
+            // Display file attachments
+            if (attachments.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _buildAttachmentsList(attachments),
+            ],
+
             const Divider(height: 24),
             Row(
               children: [
@@ -261,7 +284,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                   onPressed: () =>
                       _showAnnouncementComments(context, id, title),
                   icon: const Icon(Icons.comment_outlined, size: 20),
-                  label: const Text('Thảo luận'),
+                  label: Text('chat'.tr),
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
@@ -275,142 +298,317 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     ).animate().fadeIn(delay: (index * 50).ms);
   }
 
+  Widget _buildImageGrid(List<String> imageUrls) {
+    if (imageUrls.isEmpty) return const SizedBox.shrink();
+
+    if (imageUrls.length == 1) {
+      return GestureDetector(
+        onTap: () => _viewImages(imageUrls, 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.network(
+            imageUrls[0],
+            width: double.infinity,
+            height: 200,
+            fit: BoxFit.cover,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                height: 200,
+                color: Colors.grey[200],
+                child: const Center(child: CircularProgressIndicator()),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                height: 200,
+                color: Colors.grey[200],
+                child: const Icon(Icons.broken_image, size: 48),
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    // Grid for multiple images
+    final displayCount = imageUrls.length > 4 ? 4 : imageUrls.length;
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 1,
+      ),
+      itemCount: displayCount,
+      itemBuilder: (context, index) {
+        final isLast = index == 3 && imageUrls.length > 4;
+        return GestureDetector(
+          onTap: () => _viewImages(imageUrls, index),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  imageUrls[index],
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      color: Colors.grey[200],
+                      child: const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2)),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey[200],
+                      child: const Icon(Icons.broken_image),
+                    );
+                  },
+                ),
+              ),
+              if (isLast)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '+${imageUrls.length - 4}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAttachmentsList(List<Map<String, dynamic>> attachments) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: attachments.map((attachment) {
+        final name = attachment['name'] ?? 'File';
+        final type = attachment['type'] ?? '';
+        final size = attachment['size'] ?? 0;
+        final url = attachment['url'] ?? '';
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            dense: true,
+            leading: Icon(
+              _getFileIcon(type),
+              color: Theme.of(context).primaryColor,
+            ),
+            title: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14),
+            ),
+            subtitle: Text(
+              _formatFileSize(size),
+              style: const TextStyle(fontSize: 12),
+            ),
+            trailing: IconButton(
+              icon: const Icon(Icons.download, size: 20),
+              onPressed: () => _downloadFile(url, name),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  IconData _getFileIcon(String extension) {
+    switch (extension.toLowerCase()) {
+      case 'pdf':
+        return Icons.picture_as_pdf;
+      case 'doc':
+      case 'docx':
+        return Icons.description;
+      case 'xls':
+      case 'xlsx':
+        return Icons.table_chart;
+      case 'ppt':
+      case 'pptx':
+        return Icons.slideshow;
+      case 'txt':
+        return Icons.text_snippet;
+      default:
+        return Icons.insert_drive_file;
+    }
+  }
+
+  String _formatFileSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
+    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+  }
+
+  void _viewImages(List<String> imageUrls, int initialIndex) {
+    // TODO: Implement image viewer using existing FullPhotoViewer
+    Get.snackbar('images'.tr, 'Feature coming soon'.tr);
+  }
+
+  void _downloadFile(String url, String fileName) {
+    // TODO: Implement file download using existing file download utils
+    Get.snackbar('download'.tr, 'Feature coming soon'.tr);
+  }
+
   void _showAnnouncementComments(
       BuildContext context, String announcementId, String announcementTitle) {
     final commentController = TextEditingController();
 
     Get.bottomSheet(
-      Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(16),
-        height: Get.height * 0.7,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Thảo luận: $announcementTitle',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const Divider(),
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: _firestoreService.getAnnouncementComments(
-                    classroomId, announcementId),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  final comments = snapshot.data!.docs;
-                  if (comments.isEmpty) {
-                    return Center(
-                      child: Text('Chưa có thảo luận nào',
-                          style: TextStyle(color: Colors.grey[500])),
-                    );
-                  }
-
-                  return ListView.builder(
-                    itemCount: comments.length,
-                    itemBuilder: (context, index) {
-                      final data =
-                          comments[index].data() as Map<String, dynamic>;
-                      final createdAt =
-                          (data['createdAt'] as Timestamp?)?.toDate();
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildAvatar(
-                                data['senderAvatar'], data['senderName'] ?? ''),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        data['senderName'] ?? 'Học sinh',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13),
-                                      ),
-                                      if (createdAt != null) ...[
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          _formatDate(createdAt),
-                                          style: TextStyle(
-                                              color: Colors.grey[500],
-                                              fontSize: 11),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(data['text'] ?? ''),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            const Divider(),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: commentController,
-                    decoration: InputDecoration(
-                      hintText: 'Nhập bình luận...',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24)),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+      StatefulBuilder(
+        builder: (context, setModalState) => Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          padding: const EdgeInsets.all(16),
+          height: Get.height * 0.7,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${'chat'.tr}: $announcementTitle',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  onPressed: () {
-                    if (commentController.text.trim().isNotEmpty) {
-                      _firestoreService.postCommentToAnnouncement(
-                        classroomId,
-                        announcementId,
-                        commentController.text.trim(),
-                      );
-                      commentController.clear();
+                  IconButton(
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const Divider(),
+              Expanded(
+                child: StreamBuilder<QuerySnapshot>(
+                  stream: _firestoreService.getAnnouncementComments(
+                      classroomId, announcementId),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
                     }
+
+                    final comments = snapshot.data!.docs;
+                    if (comments.isEmpty) {
+                      return Center(
+                        child: Text('no_announcements'.tr,
+                            style: TextStyle(color: Colors.grey[500])),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: comments.length,
+                      itemBuilder: (context, index) {
+                        final data =
+                            comments[index].data() as Map<String, dynamic>;
+                        final createdAt =
+                            (data['createdAt'] as Timestamp?)?.toDate();
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildAvatar(data['senderAvatar'],
+                                  data['senderName'] ?? ''),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          data['senderName'] ?? 'student'.tr,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13),
+                                        ),
+                                        if (createdAt != null) ...[
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            _formatDate(createdAt),
+                                            style: TextStyle(
+                                                color: Colors.grey[500],
+                                                fontSize: 11),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(data['text'] ?? ''),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
                   },
-                  icon: Icon(Icons.send,
-                      color: Theme.of(context).colorScheme.primary),
                 ),
-              ],
-            ),
-          ],
+              ),
+              const Divider(),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: commentController,
+                      decoration: InputDecoration(
+                        hintText: 'write_message'.tr,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24)),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: () {
+                      if (commentController.text.trim().isNotEmpty) {
+                        _firestoreService.postCommentToAnnouncement(
+                          classroomId,
+                          announcementId,
+                          commentController.text.trim(),
+                        );
+                        commentController.clear();
+                      }
+                    },
+                    icon: Icon(Icons.send,
+                        color: Theme.of(context).colorScheme.primary),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
       isScrollControlled: true,
@@ -418,44 +616,87 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
   }
 
   Future<void> _postAnnouncement() async {
-    final titleController = TextEditingController();
-    final contentController = TextEditingController();
-
-    final result = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text('Đăng thông báo'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Tiêu đề'),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: contentController,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Nội dung'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(result: false),
-              child: const Text('Hủy')),
-          ElevatedButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text('Đăng')),
-        ],
-      ),
+    final result = await Get.dialog<Map<String, dynamic>>(
+      const AnnouncementPostDialog(),
     );
 
-    if (result == true && titleController.text.isNotEmpty) {
+    if (result == null) return;
+
+    final title = result['title'] as String;
+    final content = result['content'] as String;
+    final images = result['images'] as List<File>;
+    final files = result['files'] as List<File>;
+
+    // Show loading
+    Get.dialog(
+      Center(
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+                Text('${'post_announcement'.tr}...'),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
+    try {
+      final storageService = Get.find<StorageService>();
+      final imageUrls = <String>[];
+      final attachments = <Map<String, dynamic>>[];
+
+      // Upload images
+      for (final image in images) {
+        final url = await storageService.uploadImage(
+          image,
+          'announcements/$classroomId',
+        );
+        if (url != null) {
+          imageUrls.add(url);
+        }
+      }
+
+      // Upload files
+      for (final file in files) {
+        final url = await storageService.uploadFile(
+          file,
+          'announcements/$classroomId',
+        );
+        if (url != null) {
+          final fileName = file.path.split('/').last.split('\\').last;
+          final fileSize = file.lengthSync();
+          final extension = fileName.split('.').last.toLowerCase();
+
+          attachments.add({
+            'name': fileName,
+            'url': url,
+            'type': extension,
+            'size': fileSize,
+          });
+        }
+      }
+
+      // Post announcement
       await _firestoreService.postAnnouncement(
         classroomId,
-        titleController.text.trim(),
-        contentController.text.trim(),
+        title,
+        content,
+        imageUrls: imageUrls.isNotEmpty ? imageUrls : null,
+        attachments: attachments.isNotEmpty ? attachments : null,
       );
+
+      Get.back(); // Close loading dialog
+      Get.snackbar('success'.tr, 'post_announcement'.tr);
+    } catch (e) {
+      Get.back(); // Close loading dialog
+      Get.snackbar('error'.tr, '${'post_announcement'.tr}: $e');
     }
   }
 
@@ -469,7 +710,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
             child: ElevatedButton.icon(
               onPressed: _addDeckToClass,
               icon: const Icon(Icons.add),
-              label: const Text('Thêm bài học'),
+              label: Text('add_deck'.tr),
               style: ElevatedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48)),
             ),
@@ -491,7 +732,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                       Icon(Icons.style_outlined,
                           size: 64, color: Colors.grey[400]),
                       const SizedBox(height: 16),
-                      Text('Chưa có bài học',
+                      Text('no_decks'.tr,
                           style: TextStyle(color: Colors.grey[600])),
                     ],
                   ),
@@ -523,7 +764,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                         child: const Icon(Icons.style,
                             color: Colors.indigo, size: 20),
                       ),
-                      title: Text(deck['name'] ?? 'Bài học',
+                      title: Text(deck['name'] ?? 'decks'.tr,
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -540,7 +781,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          Text('• ${deck['cardCount'] ?? 0} thẻ',
+                          Text('• ${deck['cardCount'] ?? 0} ${'cards'.tr}',
                               style: TextStyle(
                                   color: Colors.grey[500], fontSize: 12)),
                         ],
@@ -558,25 +799,26 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                                 }
                               },
                               itemBuilder: (context) => [
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'edit',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.edit, size: 20),
-                                      SizedBox(width: 8),
-                                      Text('Chỉnh sửa'),
+                                      const Icon(Icons.edit, size: 20),
+                                      const SizedBox(width: 8),
+                                      Text('edit'.tr),
                                     ],
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'delete',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.delete,
+                                      const Icon(Icons.delete,
                                           color: Colors.red, size: 20),
-                                      SizedBox(width: 8),
-                                      Text('Xóa bài học',
-                                          style: TextStyle(color: Colors.red)),
+                                      const SizedBox(width: 8),
+                                      Text('delete'.tr,
+                                          style: const TextStyle(
+                                              color: Colors.red)),
                                     ],
                                   ),
                                 ),
@@ -612,13 +854,13 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
         allDecks.where((d) => !existingDeckIds.contains(d.id)).toList();
 
     if (availableDecks.isEmpty) {
-      Get.snackbar('Thông báo', 'Không có bài học nào để thêm');
+      Get.snackbar('info'.tr, 'no_decks'.tr);
       return;
     }
 
     final selected = await Get.dialog<String>(
       AlertDialog(
-        title: const Text('Chọn bài học'),
+        title: Text('select_deck'.tr),
         content: SizedBox(
           width: double.maxFinite,
           height: 300,
@@ -629,7 +871,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
               final data = deck.data() as Map<String, dynamic>;
               return ListTile(
                 leading: const Icon(Icons.style),
-                title: Text(data['name'] ?? 'Bài học'),
+                title: Text(data['name'] ?? 'decks'.tr),
                 onTap: () => Get.back(result: deck.id),
               );
             },
@@ -641,7 +883,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     if (selected != null) {
       await _firestoreService.addDeckToClassroom(classroomId, selected);
       setState(() {}); // Refresh
-      Get.snackbar('Thành công', 'Đã thêm bài học vào lớp');
+      Get.snackbar('success'.tr, 'add_deck_to_class'.tr);
     }
   }
 
@@ -653,24 +895,24 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
 
     final result = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Chỉnh sửa bài học'),
+        title: Text('edit_deck'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Tên bài học',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'deck_name'.tr,
+                border: const OutlineInputBorder(),
               ),
               autofocus: true,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: descController,
-              decoration: const InputDecoration(
-                labelText: 'Mô tả (tùy chọn)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'description_optional'.tr,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
@@ -679,11 +921,11 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
-            child: const Text('Lưu'),
+            child: Text('save'.tr),
           ),
         ],
       ),
@@ -697,7 +939,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
         description: descController.text.trim(),
       );
       setState(() {}); // Refresh
-      Get.snackbar('Thành công', 'Đã cập nhật bài học');
+      Get.snackbar('success'.tr, 'classroom_updated'.tr);
     }
     nameController.dispose();
     descController.dispose();
@@ -706,17 +948,17 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
   Future<void> _removeDeckFromClass(String deckId) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xóa bài học'),
-        content: const Text('Bạn có chắc muốn xóa bài học này khỏi lớp?'),
+        title: Text('delete'.tr),
+        content: Text('logout_confirm'.tr),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -725,7 +967,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     if (confirm == true) {
       await _firestoreService.removeDeckFromClassroom(classroomId, deckId);
       setState(() {}); // Refresh
-      Get.snackbar('Đã xóa', 'Đã xóa bài học khỏi lớp');
+      Get.snackbar('success'.tr, 'deleted'.tr);
     }
   }
 
@@ -739,7 +981,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
             child: ElevatedButton.icon(
               onPressed: _assignExamToClass,
               icon: const Icon(Icons.add),
-              label: const Text('Giao bài kiểm tra'),
+              label: Text('assign_exam'.tr),
               style: ElevatedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48)),
             ),
@@ -761,7 +1003,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                       Icon(Icons.quiz_outlined,
                           size: 64, color: Colors.grey[400]),
                       const SizedBox(height: 16),
-                      Text('Chưa có bài kiểm tra',
+                      Text('no_exams_in_class'.tr,
                           style: TextStyle(color: Colors.grey[600])),
                     ],
                   ),
@@ -774,9 +1016,9 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                 itemCount: exams.length,
                 itemBuilder: (context, index) {
                   final exam = exams[index];
-                  final deadline = exam['deadline'] != null
-                      ? DateTime.parse(exam['deadline'])
-                      : null;
+                  final deadlineStr = exam['deadline'];
+                  final deadline =
+                      deadlineStr != null ? DateTime.parse(deadlineStr) : null;
                   final isExpired =
                       deadline != null && deadline.isBefore(DateTime.now());
 
@@ -803,7 +1045,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                           size: 20,
                         ),
                       ),
-                      title: Text(exam['title'] ?? 'Bài kiểm tra',
+                      title: Text(exam['title'] ?? 'exams'.tr,
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -811,7 +1053,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                           // Show time limit if set
                           if ((exam['timeLimitMinutes'] ?? 0) > 0)
                             Text(
-                              '⏱️ ${exam['timeLimitMinutes']} phút',
+                              '⏱️ ${exam['timeLimitMinutes']} ${'minutes'.tr}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.orange[700],
@@ -821,7 +1063,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                           // Show deadline
                           if (deadline != null)
                             Text(
-                              'Hạn: ${_formatDate(deadline)}',
+                              '${'back'.tr}: ${_formatDate(deadline)}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color:
@@ -848,26 +1090,27 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                                 }
                               },
                               itemBuilder: (context) => [
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'view',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.bar_chart,
+                                      const Icon(Icons.bar_chart,
                                           size: 20, color: Colors.indigo),
-                                      SizedBox(width: 8),
-                                      Text('Xem bài làm'),
+                                      const SizedBox(width: 8),
+                                      Text('scoreboard'.tr),
                                     ],
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'remove',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.delete,
+                                      const Icon(Icons.delete,
                                           color: Colors.red, size: 20),
-                                      SizedBox(width: 8),
-                                      Text('Xóa khỏi lớp',
-                                          style: TextStyle(color: Colors.red)),
+                                      const SizedBox(width: 8),
+                                      Text('delete'.tr,
+                                          style: const TextStyle(
+                                              color: Colors.red)),
                                     ],
                                   ),
                                 ),
@@ -886,7 +1129,8 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: Text(isExpired ? 'Hết hạn' : 'Làm bài',
+                              child: Text(
+                                  isExpired ? 'expired'.tr : 'take_exam'.tr,
                                   style: const TextStyle(fontSize: 12)),
                             ),
                       onTap: isTeacher
@@ -919,14 +1163,13 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     final allExams = snapshot.docs;
 
     if (allExams.isEmpty) {
-      Get.snackbar(
-          'Thông báo', 'Chưa có bài kiểm tra. Tạo bài kiểm tra trước.');
+      Get.snackbar('info'.tr, 'no_exams'.tr);
       return;
     }
 
     final selected = await Get.dialog<String>(
       AlertDialog(
-        title: const Text('Chọn bài kiểm tra'),
+        title: Text('select_exam'.tr),
         content: SizedBox(
           width: double.maxFinite,
           height: 300,
@@ -937,7 +1180,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
               final data = exam.data() as Map<String, dynamic>;
               return ListTile(
                 leading: const Icon(Icons.quiz),
-                title: Text(data['title'] ?? 'Bài kiểm tra'),
+                title: Text(data['title'] ?? 'exams'.tr),
                 onTap: () => Get.back(result: exam.id),
               );
             },
@@ -950,24 +1193,24 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
       await _firestoreService.assignExamToClassroom(
           classroomId, selected, null);
       setState(() {}); // Refresh
-      Get.snackbar('Thành công', 'Đã giao bài kiểm tra cho lớp');
+      Get.snackbar('success'.tr, 'assign_exam'.tr);
     }
   }
 
   Future<void> _removeExamFromClass(String examId) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xóa bài kiểm tra'),
-        content: const Text('Bạn có chắc muốn xóa bài kiểm tra này khỏi lớp?'),
+        title: Text('delete'.tr),
+        content: Text('logout_confirm'.tr),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -976,7 +1219,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
     if (confirm == true) {
       await _firestoreService.removeExamFromClassroom(classroomId, examId);
       setState(() {}); // Refresh
-      Get.snackbar('Đã xóa', 'Đã xóa bài kiểm tra khỏi lớp');
+      Get.snackbar('success'.tr, 'deleted'.tr);
     }
   }
 
@@ -1003,7 +1246,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                       Icon(Icons.chat_outlined,
                           size: 64, color: Colors.grey[400]),
                       const SizedBox(height: 16),
-                      Text('Bắt đầu cuộc trò chuyện',
+                      Text('chat'.tr,
                           style: TextStyle(color: Colors.grey[600])),
                     ],
                   ),
@@ -1026,7 +1269,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
-            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
           ),
           child: Row(
             children: [
@@ -1034,7 +1277,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                 child: TextField(
                   controller: messageController,
                   decoration: InputDecoration(
-                    hintText: 'Nhập tin nhắn...',
+                    hintText: 'write_message'.tr,
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24)),
                     contentPadding: const EdgeInsets.symmetric(
@@ -1083,7 +1326,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  data['senderName'] ?? 'Unknown',
+                  data['senderName'] ?? 'student'.tr,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
@@ -1119,7 +1362,7 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                 Icon(Icons.leaderboard_outlined,
                     size: 64, color: Colors.grey[400]),
                 const SizedBox(height: 16),
-                Text('Chưa có dữ liệu điểm',
+                Text('no_students'.tr,
                     style: TextStyle(color: Colors.grey[600])),
               ],
             ),
@@ -1155,9 +1398,9 @@ class _ClassroomDetailPageState extends State<ClassroomDetailPage>
                 ),
                 title: Text(student['fullName']),
                 subtitle: Text(
-                    'Điểm TB: ${student['averageScore'].toStringAsFixed(1)}'),
+                    '${'score'.tr}: ${student['averageScore'].toStringAsFixed(1)}'),
                 trailing: Text(
-                  '${student['totalScore'].toStringAsFixed(0)}đ',
+                  '${student['totalScore'].toStringAsFixed(0)}',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

@@ -11,7 +11,7 @@ class RegisterPage extends GetView<AuthController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Đăng ký'),
+        title: Text('register'.tr),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -36,7 +36,7 @@ class RegisterPage extends GetView<AuthController> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Tạo tài khoản mới',
+                      'create_account'.tr,
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -49,7 +49,7 @@ class RegisterPage extends GetView<AuthController> {
                     TextField(
                       controller: controller.fullNameController,
                       decoration: InputDecoration(
-                        labelText: 'Họ và tên',
+                        labelText: 'full_name'.tr,
                         prefixIcon: const Icon(Icons.person_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -63,7 +63,7 @@ class RegisterPage extends GetView<AuthController> {
                       controller: controller.emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Email',
+                        labelText: 'email'.tr,
                         prefixIcon: const Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -77,7 +77,7 @@ class RegisterPage extends GetView<AuthController> {
                       controller: controller.passwordController,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: 'Mật khẩu (ít nhất 6 ký tự)',
+                        labelText: 'password_hint'.tr,
                         prefixIcon: const Icon(Icons.lock_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -88,7 +88,7 @@ class RegisterPage extends GetView<AuthController> {
 
                     // Role selection
                     Text(
-                      'Bạn là:',
+                      'are_you'.tr,
                       style: Theme.of(context).textTheme.titleMedium,
                     ).animate().fadeIn(delay: 400.ms),
                     const SizedBox(height: 12),
@@ -98,7 +98,7 @@ class RegisterPage extends GetView<AuthController> {
                               child: _buildRoleCard(
                                 context,
                                 icon: Icons.school,
-                                label: 'Giáo viên',
+                                label: 'teacher'.tr,
                                 value: 'teacher',
                                 isSelected:
                                     controller.selectedRole.value == 'teacher',
@@ -109,7 +109,7 @@ class RegisterPage extends GetView<AuthController> {
                               child: _buildRoleCard(
                                 context,
                                 icon: Icons.person,
-                                label: 'Học sinh',
+                                label: 'student'.tr,
                                 value: 'student',
                                 isSelected:
                                     controller.selectedRole.value == 'student',
@@ -137,9 +137,9 @@ class RegisterPage extends GetView<AuthController> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text(
-                                  'Đăng ký',
-                                  style: TextStyle(fontSize: 16),
+                              : Text(
+                                  'register'.tr,
+                                  style: const TextStyle(fontSize: 16),
                                 ),
                         )).animate().fadeIn(delay: 600.ms),
                   ],

@@ -192,16 +192,16 @@ class MatchController extends GetxController {
           children: [
             Icon(Icons.celebration, color: Colors.amber[600], size: 32),
             const SizedBox(width: 12),
-            const Text('Hoàn thành!'),
+            Text('completed'.tr),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('⏱️ Thời gian: $formattedTime'),
+            Text('⏱️ ${'time'.tr}: $formattedTime'),
             const SizedBox(height: 8),
-            Text('🎯 Số lượt: ${moves.value}'),
+            Text('🎯 ${'moves'.tr}: ${moves.value}'),
             const SizedBox(height: 16),
             Text(
               moves.value <= totalPairs + 2
@@ -219,14 +219,14 @@ class MatchController extends GetxController {
               Get.back();
               Get.back();
             },
-            child: const Text('Về Deck'),
+            child: Text('back_to_deck'.tr),
           ),
           ElevatedButton(
             onPressed: () {
               Get.back();
               restart();
             },
-            child: const Text('Chơi lại'),
+            child: Text('play_again'.tr),
           ),
         ],
       ),

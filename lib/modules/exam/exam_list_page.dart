@@ -16,7 +16,7 @@ class ExamListPage extends GetView<ExamController> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bài kiểm tra'),
+        title: Text('exams'.tr),
         centerTitle: false,
       ),
       body: Obx(() {
@@ -31,7 +31,7 @@ class ExamListPage extends GetView<ExamController> {
           return FloatingActionButton.extended(
             onPressed: () => Get.toNamed(Routes.CREATE_EXAM),
             icon: const Icon(Icons.add),
-            label: const Text('Tạo bài kiểm tra'),
+            label: Text('create_exam'.tr),
           );
         }
         return const SizedBox.shrink();
@@ -56,12 +56,12 @@ class ExamListPage extends GetView<ExamController> {
                 Icon(Icons.quiz_outlined, size: 80, color: Colors.grey[400]),
                 const SizedBox(height: 16),
                 Text(
-                  'Chưa có bài kiểm tra nào',
+                  'no_exams'.tr,
                   style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Tạo bài kiểm tra từ bộ thẻ của bạn',
+                  'create_exam_hint'.tr,
                   style: TextStyle(color: Colors.grey[500]),
                 ),
               ],
@@ -109,10 +109,10 @@ class ExamListPage extends GetView<ExamController> {
           ),
         ),
         title: Text(
-          data['title'] ?? 'Bài kiểm tra',
+          data['title'] ?? 'exams'.tr,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text('$questionsCount câu hỏi'),
+        subtitle: Text('$questionsCount ${'questions'.tr}'),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -134,7 +134,8 @@ class ExamListPage extends GetView<ExamController> {
                         icon: Icon(isVisible
                             ? Icons.visibility_off
                             : Icons.visibility),
-                        label: Text(isVisible ? 'Ẩn' : 'Mở cho HS'),
+                        label:
+                            Text(isVisible ? 'hide'.tr : 'show_to_students'.tr),
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               isVisible ? Colors.orange : Colors.green,
@@ -150,7 +151,7 @@ class ExamListPage extends GetView<ExamController> {
                           arguments: {'examId': examId, 'title': data['title']},
                         ),
                         icon: const Icon(Icons.people),
-                        label: const Text('Xem bài làm'),
+                        label: Text('view_submissions'.tr),
                       ),
                     ),
                   ],
@@ -160,8 +161,8 @@ class ExamListPage extends GetView<ExamController> {
                 TextButton.icon(
                   onPressed: () => controller.deleteExam(examId),
                   icon: const Icon(Icons.delete, color: Colors.red),
-                  label: const Text('Xóa bài kiểm tra',
-                      style: TextStyle(color: Colors.red)),
+                  label: Text('delete_exam'.tr,
+                      style: const TextStyle(color: Colors.red)),
                 ),
               ],
             ),
@@ -188,12 +189,12 @@ class ExamListPage extends GetView<ExamController> {
                 Icon(Icons.quiz_outlined, size: 80, color: Colors.grey[400]),
                 const SizedBox(height: 16),
                 Text(
-                  'Chưa có bài kiểm tra',
+                  'no_exams'.tr,
                   style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Đợi giáo viên mở bài kiểm tra',
+                  'wait_for_teacher'.tr,
                   style: TextStyle(color: Colors.grey[500]),
                 ),
               ],
@@ -245,10 +246,10 @@ class ExamListPage extends GetView<ExamController> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$questionsCount câu hỏi'),
+            Text('$questionsCount ${'questions'.tr}'),
             if (data['createdByName'] != null)
               Text(
-                'Giáo viên: ${data['createdByName']}',
+                '${'teacher'.tr}: ${data['createdByName']}',
                 style: TextStyle(color: Colors.grey[600]),
               ),
           ],
@@ -258,7 +259,7 @@ class ExamListPage extends GetView<ExamController> {
             Routes.TAKE_EXAM,
             arguments: {'examId': examId},
           ),
-          child: const Text('Làm bài'),
+          child: Text('take_exam'.tr),
         ),
       ),
     ).animate().fadeIn(delay: (index * 50).ms).slideX(begin: 0.1);

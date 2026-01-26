@@ -19,7 +19,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lớp học'),
+        title: Text('classrooms'.tr),
         centerTitle: false,
       ),
       body: StreamBuilder<QuerySnapshot>(
@@ -39,15 +39,15 @@ class ClassroomListPage extends GetView<ClassroomController> {
                   const SizedBox(height: 16),
                   Text(
                     controller.isTeacher
-                        ? 'Chưa có lớp học nào'
-                        : 'Bạn chưa tham gia lớp nào',
+                        ? 'no_classrooms'.tr
+                        : 'not_joined_any'.tr,
                     style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     controller.isTeacher
-                        ? 'Tạo lớp học để quản lý học sinh'
-                        : 'Nhập mã lớp để tham gia',
+                        ? 'create_classroom_hint'.tr
+                        : 'join_classroom_hint'.tr,
                     style: TextStyle(color: Colors.grey[500]),
                   ),
                 ],
@@ -72,12 +72,12 @@ class ClassroomListPage extends GetView<ClassroomController> {
           ? FloatingActionButton.extended(
               onPressed: controller.createClassroom,
               icon: const Icon(Icons.add),
-              label: const Text('Tạo lớp học'),
+              label: Text('create_classroom'.tr),
             )
           : FloatingActionButton.extended(
               onPressed: controller.joinClassroom,
               icon: const Icon(Icons.login),
-              label: const Text('Tham gia lớp'),
+              label: Text('join_classroom'.tr),
             ),
     );
   }
@@ -89,7 +89,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
     int index,
     AuthService authService,
   ) {
-    final name = data['name'] ?? 'Lớp học';
+    final name = data['name'] ?? 'classrooms'.tr;
     final description = data['description'] ?? '';
     final inviteCode = data['inviteCode'] ?? '';
     final teacherName = data['teacherName'] ?? '';
@@ -161,7 +161,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                                     color: Colors.white.withAlpha(200)),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '$studentCount học sinh',
+                                  '$studentCount ${'students'.tr}',
                                   style: TextStyle(
                                       color: Colors.white.withAlpha(200)),
                                 ),
@@ -195,12 +195,12 @@ class ClassroomListPage extends GetView<ClassroomController> {
                             }
                           },
                           itemBuilder: (context) => [
-                            const PopupMenuItem(
-                                value: 'edit', child: Text('Chỉnh sửa')),
-                            const PopupMenuItem(
+                            PopupMenuItem(
+                                value: 'edit', child: Text('edit'.tr)),
+                            PopupMenuItem(
                               value: 'delete',
-                              child: Text('Xóa lớp học',
-                                  style: TextStyle(color: Colors.red)),
+                              child: Text('delete_classroom'.tr,
+                                  style: const TextStyle(color: Colors.red)),
                             ),
                           ],
                         ),
@@ -242,7 +242,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Mã mời',
+                              Text('invite_code'.tr,
                                   style: TextStyle(
                                       fontSize: 11, color: Colors.grey[600])),
                               Text(
@@ -262,7 +262,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                             onPressed: () {
                               Clipboard.setData(
                                   ClipboardData(text: inviteCode));
-                              Get.snackbar('Đã sao chép', 'Mã: $inviteCode',
+                              Get.snackbar('copied'.tr, 'Mã: $inviteCode',
                                   snackPosition: SnackPosition.TOP);
                             },
                           ),
@@ -281,7 +281,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                             onPressed: () =>
                                 _showStudentsList(context, classroomId, name),
                             icon: const Icon(Icons.people, size: 18),
-                            label: Text('$studentCount HS'),
+                            label: Text('$studentCount ${'hs'.tr}'),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
@@ -302,7 +302,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                             },
                           ),
                           icon: const Icon(Icons.arrow_forward, size: 18),
-                          label: const Text('Vào lớp học'),
+                          label: Text('enter_classroom'.tr),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
@@ -321,7 +321,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                           controller.leaveClassroom(classroomId, name),
                       icon: Icon(Icons.exit_to_app,
                           color: Colors.orange[700], size: 18),
-                      label: Text('Rời lớp',
+                      label: Text('leave_classroom'.tr,
                           style: TextStyle(color: Colors.orange[700])),
                     ),
                   ],
@@ -338,7 +338,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
       BuildContext context, String classroomId, String className) {
     Get.dialog(
       AlertDialog(
-        title: Text('Học sinh - $className'),
+        title: Text('${'students_list'.tr} - $className'),
         content: SizedBox(
           width: double.maxFinite,
           height: 300,
@@ -351,14 +351,14 @@ class ClassroomListPage extends GetView<ClassroomController> {
 
               final students = snapshot.data!;
               if (students.isEmpty) {
-                return const Center(child: Text('Chưa có học sinh nào'));
+                return Center(child: Text('no_students'.tr));
               }
 
               return ListView.builder(
                 itemCount: students.length,
                 itemBuilder: (context, index) {
                   final student = students[index];
-                  final name = student['fullName'] ?? 'Học sinh';
+                  final name = student['fullName'] ?? 'students'.tr;
                   final avatar = student['avatarBase64'];
 
                   return ListTile(
@@ -374,7 +374,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
         actions: [
           ElevatedButton(
             onPressed: () => Get.back(),
-            child: const Text('Đóng'),
+            child: Text('close'.tr),
           ),
         ],
       ),
@@ -405,14 +405,14 @@ class ClassroomListPage extends GetView<ClassroomController> {
 
     final result = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Chỉnh sửa lớp học'),
+        title: Text('edit_classroom'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
               decoration: InputDecoration(
-                labelText: 'Tên lớp học',
+                labelText: 'classroom_name'.tr,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -422,7 +422,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
               controller: descController,
               maxLines: 2,
               decoration: InputDecoration(
-                labelText: 'Mô tả',
+                labelText: 'description'.tr,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -432,10 +432,9 @@ class ClassroomListPage extends GetView<ClassroomController> {
         actions: [
           TextButton(
               onPressed: () => Get.back(result: false),
-              child: const Text('Hủy')),
+              child: Text('cancel'.tr)),
           ElevatedButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text('Lưu')),
+              onPressed: () => Get.back(result: true), child: Text('save'.tr)),
         ],
       ),
     );
@@ -446,7 +445,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
         name: nameController.text.trim(),
         description: descController.text.trim(),
       );
-      Get.snackbar('Thành công', 'Đã cập nhật lớp học');
+      Get.snackbar('success'.tr, 'classroom_updated'.tr);
     }
   }
 }

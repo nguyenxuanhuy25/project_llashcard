@@ -37,18 +37,18 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _pickImage() async {
     final source = await Get.dialog<ImageSource>(
       AlertDialog(
-        title: const Text('Chọn ảnh'),
+        title: Text('pick_image'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text('Chụp ảnh'),
+              title: Text('take_photo'.tr),
               onTap: () => Get.back(result: ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Chọn từ thư viện'),
+              title: Text('choose_from_gallery'.tr),
               onTap: () => Get.back(result: ImageSource.gallery),
             ),
           ],
@@ -102,7 +102,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hồ sơ cá nhân'),
+        title: Text('personal_profile'.tr),
         actions: [
           TextButton(
             onPressed: _isLoading ? null : _saveProfile,

@@ -32,7 +32,7 @@ class HomePage extends GetView<HomeController> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: controller.createDeck,
           icon: const Icon(Icons.add),
-          label: const Text('Thêm bài học'),
+          label: Text('add_deck'.tr),
           backgroundColor: const Color(0xFF667eea),
         ),
       ),
@@ -68,17 +68,17 @@ class HomePage extends GetView<HomeController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Flashcard Classroom',
-                            style: TextStyle(
+                          Text(
+                            'app_name'.tr,
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
                           ),
                           Obx(() => Text(
                                 authService.isTeacher
-                                    ? 'Giáo viên'
-                                    : 'Học sinh',
+                                    ? 'teacher'.tr
+                                    : 'student'.tr,
                                 style: TextStyle(
                                   color: Colors.grey[600],
                                   fontSize: 12,
@@ -110,7 +110,7 @@ class HomePage extends GetView<HomeController> {
                           controller.createDeck();
                         },
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Thêm bài học'),
+                        label: Text('add_deck'.tr),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size.fromHeight(42),
                         ),
@@ -123,7 +123,7 @@ class HomePage extends GetView<HomeController> {
                           Get.toNamed(Routes.EXAM_LIST);
                         },
                         icon: const Icon(Icons.quiz, size: 18),
-                        label: const Text('Bài kiểm tra'),
+                        label: Text('exams'.tr),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size.fromHeight(42),
                           backgroundColor: Colors.deepOrange,
@@ -137,7 +137,7 @@ class HomePage extends GetView<HomeController> {
                           Get.toNamed(Routes.CLASSROOM_LIST);
                         },
                         icon: const Icon(Icons.school, size: 18),
-                        label: const Text('Lớp học'),
+                        label: Text('classrooms'.tr),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size.fromHeight(42),
                           backgroundColor: Colors.indigo,
@@ -150,7 +150,7 @@ class HomePage extends GetView<HomeController> {
                       // Settings
                       ListTile(
                         leading: const Icon(Icons.settings),
-                        title: const Text('Cài đặt'),
+                        title: Text('settings'.tr),
                         onTap: () {
                           Navigator.of(context).pop();
                           Get.toNamed(Routes.SETTINGS);
@@ -191,12 +191,12 @@ class HomePage extends GetView<HomeController> {
                           size: 80, color: Colors.grey[400]),
                       const SizedBox(height: 16),
                       Text(
-                        'Chưa có bài học nào',
+                        'no_decks'.tr,
                         style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Nhấn + để tạo bài học mới',
+                        'add_deck_hint'.tr,
                         style: TextStyle(color: Colors.grey[500]),
                       ),
                     ],
@@ -249,10 +249,10 @@ class HomePage extends GetView<HomeController> {
             child: const Icon(Icons.style_rounded, color: Colors.white),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Flashcard Classroom',
-              style: TextStyle(
+              'app_name'.tr,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -292,7 +292,7 @@ class HomePage extends GetView<HomeController> {
     Map<String, dynamic> data,
     int index,
   ) {
-    final name = data['name'] ?? 'Bài học';
+    final name = data['name'] ?? 'decks'.tr;
     final description = data['description'] ?? '';
     final cardCount = data['cardCount'] ?? 0;
 
@@ -341,7 +341,7 @@ class HomePage extends GetView<HomeController> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     Text(
-                      '$cardCount thẻ',
+                      '$cardCount ${'cards'.tr}',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontSize: 12,
@@ -358,13 +358,14 @@ class HomePage extends GetView<HomeController> {
                   }
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(Icons.delete, color: Colors.red, size: 20),
-                        SizedBox(width: 8),
-                        Text('Xóa', style: TextStyle(color: Colors.red)),
+                        const Icon(Icons.delete, color: Colors.red, size: 20),
+                        const SizedBox(width: 8),
+                        Text('delete'.tr,
+                            style: const TextStyle(color: Colors.red)),
                       ],
                     ),
                   ),

@@ -39,7 +39,7 @@ class ClassroomController extends GetxController {
 
     final result = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Tạo lớp học mới'),
+        title: Text('create_new_classroom'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -69,12 +69,11 @@ class ClassroomController extends GetxController {
         ),
         actions: [
           TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
-          ),
+              onPressed: () => Get.back(result: false),
+              child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
-            child: const Text('Tạo'),
+            child: Text('create'.tr),
           ),
         ],
       ),
@@ -103,7 +102,7 @@ class ClassroomController extends GetxController {
 
     final result = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Tham gia lớp học'),
+        title: Text('join_classroom'.tr),
         content: TextField(
           controller: inviteCodeController,
           autofocus: true,
@@ -118,12 +117,11 @@ class ClassroomController extends GetxController {
         ),
         actions: [
           TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
-          ),
+              onPressed: () => Get.back(result: false),
+              child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
-            child: const Text('Tham gia'),
+            child: Text('join'.tr),
           ),
         ],
       ),
@@ -138,17 +136,16 @@ class ClassroomController extends GetxController {
   Future<void> deleteClassroom(String classroomId, String name) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xóa lớp học'),
-        content: Text('Bạn có chắc muốn xóa "$name"?'),
+        title: Text('delete_classroom'.tr),
+        content: Text('delete_classroom_confirm'.trParams({'name': name})),
         actions: [
           TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
-          ),
+              onPressed: () => Get.back(result: false),
+              child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -165,17 +162,16 @@ class ClassroomController extends GetxController {
   Future<void> leaveClassroom(String classroomId, String name) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Rời lớp học'),
-        content: Text('Bạn có chắc muốn rời "$name"?'),
+        title: Text('leave_classroom'.tr),
+        content: Text('leave_classroom_confirm'.trParams({'name': name})),
         actions: [
           TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
-          ),
+              onPressed: () => Get.back(result: false),
+              child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-            child: const Text('Rời'),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: Text('leave'.tr),
           ),
         ],
       ),

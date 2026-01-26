@@ -131,19 +131,21 @@ class _TakeExamPageState extends State<TakeExamPage> {
     if (!auto) {
       final confirm = await Get.dialog<bool>(
         AlertDialog(
-          title: const Text('Nộp bài'),
+          title: Text('submit_exam'.tr),
           content: Text(
-            'Bạn đã trả lời ${selectedAnswers.length}/${questions.length} câu.\n'
-            'Bạn có chắc muốn nộp bài?',
+            'submit_confirm_msg'.trParams({
+              'answered': selectedAnswers.length.toString(),
+              'total': questions.length.toString(),
+            }),
           ),
           actions: [
             TextButton(
               onPressed: () => Get.back(result: false),
-              child: const Text('Tiếp tục làm'),
+              child: Text('continue_exam'.tr),
             ),
             ElevatedButton(
               onPressed: () => Get.back(result: true),
-              child: const Text('Nộp bài'),
+              child: Text('submit_exam'.tr),
             ),
           ],
         ),
@@ -192,16 +194,15 @@ class _TakeExamPageState extends State<TakeExamPage> {
       // Show success without score (blind submission)
       Get.dialog(
         AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green, size: 32),
-              SizedBox(width: 12),
-              Text('Đã nộp bài!'),
+              const Icon(Icons.check_circle, color: Colors.green, size: 32),
+              const SizedBox(width: 12),
+              Text('exam_submitted'.tr),
             ],
           ),
-          content: const Text(
-            'Bài làm của bạn đã được gửi cho giáo viên.\n'
-            'Kết quả sẽ được thông báo sau.',
+          content: Text(
+            'exam_submitted_msg'.tr,
           ),
           actions: [
             ElevatedButton(
@@ -209,7 +210,7 @@ class _TakeExamPageState extends State<TakeExamPage> {
                 Get.back();
                 Get.back();
               },
-              child: const Text('Đóng'),
+              child: Text('close'.tr),
             ),
           ],
         ),
@@ -222,33 +223,34 @@ class _TakeExamPageState extends State<TakeExamPage> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Đang tải...')),
+        appBar: AppBar(title: Text('loading'.tr)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (isSubmitted) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Bài kiểm tra')),
+        appBar: AppBar(title: Text('exams'.tr)),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.check_circle, size: 80, color: Colors.green),
               const SizedBox(height: 16),
-              const Text(
-                'Bạn đã nộp bài này rồi',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                'exam_already_submitted'.tr,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
-                'Đợi giáo viên thông báo kết quả',
+                'wait_for_results'.tr,
                 style: TextStyle(color: Colors.grey[600]),
               ),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => Get.back(),
-                child: const Text('Quay lại'),
+                child: Text('back'.tr),
               ),
             ],
           ),
@@ -261,7 +263,7 @@ class _TakeExamPageState extends State<TakeExamPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(examData?['title'] ?? 'Bài kiểm tra'),
+        title: Text(examData?['title'] ?? 'exams'.tr),
         actions: [
           // Timer (if has time limit)
           if (_timeLimitMinutes > 0)
@@ -436,7 +438,7 @@ class _TakeExamPageState extends State<TakeExamPage> {
                       child: OutlinedButton.icon(
                         onPressed: _prevQuestion,
                         icon: const Icon(Icons.arrow_back),
-                        label: const Text('Trước'),
+                        label: Text('prev'.tr),
                       ),
                     ),
                   if (currentIndex > 0) const SizedBox(width: 12),
@@ -446,7 +448,7 @@ class _TakeExamPageState extends State<TakeExamPage> {
                         ? ElevatedButton.icon(
                             onPressed: _nextQuestion,
                             icon: const Icon(Icons.arrow_forward),
-                            label: const Text('Tiếp'),
+                            label: Text('next'.tr),
                           )
                         : ElevatedButton.icon(
                             onPressed: isSubmitting ? null : _submitExam,
@@ -458,7 +460,7 @@ class _TakeExamPageState extends State<TakeExamPage> {
                                         strokeWidth: 2),
                                   )
                                 : const Icon(Icons.send),
-                            label: const Text('Nộp bài'),
+                            label: Text('submit_exam'.tr),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                             ),

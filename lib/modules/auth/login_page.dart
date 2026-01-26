@@ -40,7 +40,7 @@ class LoginPage extends GetView<AuthController> {
                     ).animate().scale(),
                     const SizedBox(height: 16),
                     Text(
-                      'QuizMaster',
+                      'app_name'.tr,
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -49,7 +49,7 @@ class LoginPage extends GetView<AuthController> {
                     ).animate().fadeIn(delay: 100.ms),
                     const SizedBox(height: 8),
                     Text(
-                      'Học thông minh, nhớ lâu hơn',
+                      'smart_learning'.tr,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context)
                                 .colorScheme
@@ -65,7 +65,7 @@ class LoginPage extends GetView<AuthController> {
                       controller: controller.emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Email',
+                        labelText: 'email'.tr,
                         prefixIcon: const Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -79,7 +79,7 @@ class LoginPage extends GetView<AuthController> {
                           controller: controller.passwordController,
                           obscureText: !controller.isPasswordVisible.value,
                           decoration: InputDecoration(
-                            labelText: 'Mật khẩu',
+                            labelText: 'password'.tr,
                             prefixIcon: const Icon(Icons.lock_outlined),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -102,7 +102,7 @@ class LoginPage extends GetView<AuthController> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => Get.toNamed(Routes.FORGOT_PASSWORD),
-                        child: const Text('Quên mật khẩu?'),
+                        child: Text('forgot_password'.tr),
                       ),
                     ).animate().fadeIn(delay: 450.ms),
                     const SizedBox(height: 16),
@@ -125,9 +125,9 @@ class LoginPage extends GetView<AuthController> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text(
-                                  'Đăng nhập',
-                                  style: TextStyle(fontSize: 16),
+                              : Text(
+                                  'login'.tr,
+                                  style: const TextStyle(fontSize: 16),
                                 ),
                         )).animate().fadeIn(delay: 500.ms),
                     const SizedBox(height: 24),
@@ -137,12 +137,12 @@ class LoginPage extends GetView<AuthController> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Chưa có tài khoản? ',
+                          'no_account'.tr,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         TextButton(
                           onPressed: () => Get.toNamed(Routes.REGISTER),
-                          child: const Text('Đăng ký'),
+                          child: Text('register'.tr),
                         ),
                       ],
                     ).animate().fadeIn(delay: 600.ms),

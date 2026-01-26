@@ -30,7 +30,7 @@ class ExamController extends GetxController {
     bool shuffleOptions = true,
   }) async {
     if (flashcards.isEmpty) {
-      Get.snackbar('Lỗi', 'Không có thẻ nào để tạo bài kiểm tra');
+      Get.snackbar('error'.tr, 'no_cards_to_create_exam'.tr);
       return null;
     }
 
@@ -89,8 +89,8 @@ class ExamController extends GetxController {
   Future<void> toggleVisibility(String examId, bool isVisible) async {
     await _firestoreService.toggleExamVisibility(examId, isVisible);
     Get.snackbar(
-      'Đã cập nhật',
-      isVisible ? 'Bài kiểm tra đã mở cho học sinh' : 'Bài kiểm tra đã ẩn',
+      'updated'.tr,
+      isVisible ? 'exam_opened_to_students'.tr : 'exam_hidden'.tr,
       snackPosition: SnackPosition.TOP,
     );
   }
@@ -99,17 +99,16 @@ class ExamController extends GetxController {
   Future<void> deleteExam(String examId) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xác nhận xóa'),
-        content: const Text(
-            'Bạn có chắc muốn xóa bài kiểm tra này? Tất cả bài làm của học sinh cũng sẽ bị xóa.'),
+        title: Text('confirm_delete'.tr),
+        content: Text('delete_exam_confirm_msg'.tr),
         actions: [
           TextButton(
               onPressed: () => Get.back(result: false),
-              child: const Text('Hủy')),
+              child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -117,7 +116,7 @@ class ExamController extends GetxController {
 
     if (confirm == true) {
       await _firestoreService.deleteExam(examId);
-      Get.snackbar('Đã xóa', 'Bài kiểm tra đã được xóa');
+      Get.snackbar('deleted'.tr, 'exam_deleted'.tr);
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../app/services/firestore_service.dart';
 import '../../app/routes/app_routes.dart';
+import 'deck_dialog.dart';
 
 /// Controller for Home page - manages decks from Firestore
 class HomeController extends GetxController {
@@ -10,10 +11,6 @@ class HomeController extends GetxController {
 
   final RxBool isLoading = true.obs;
   final RxString searchQuery = ''.obs;
-
-  // Form controllers
-  final nameController = TextEditingController();
-  final descriptionController = TextEditingController();
 
   // Scaffold key for drawer control
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
@@ -30,8 +27,6 @@ class HomeController extends GetxController {
 
   @override
   void onClose() {
-    nameController.dispose();
-    descriptionController.dispose();
     super.onClose();
   }
 
@@ -40,22 +35,21 @@ class HomeController extends GetxController {
 
   /// Create a new deck
   Future<void> createDeck() async {
-    nameController.clear();
-    descriptionController.clear();
-
-    final result = await Get.dialog<bool>(
-      _buildDeckDialog(isEdit: false),
+    final result = await showDialog<Map<String, String>>(
+      context: Get.context!,
+      barrierDismissible: false,
+      builder: (context) => const DeckDialog(isEdit: false),
     );
 
-    if (result == true && nameController.text.isNotEmpty) {
+    if (result != null) {
       final deckId = await _firestoreService.createDeck(
-        name: nameController.text.trim(),
-        description: descriptionController.text.trim(),
+        name: result['name'] ?? '',
+        description: result['description'] ?? '',
       );
       if (deckId != null) {
         Get.snackbar(
-          'Thành công',
-          'Đã tạo bài học',
+          'success'.tr,
+          'deck_created'.tr,
           snackPosition: SnackPosition.TOP,
           backgroundColor: Colors.green.withAlpha(204),
           colorText: Colors.white,
@@ -69,18 +63,17 @@ class HomeController extends GetxController {
   Future<void> deleteDeck(String deckId, String deckName) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xóa bài học'),
-        content: Text(
-            'Bạn có chắc muốn xóa "$deckName"?\n\nTất cả thẻ trong bài học sẽ bị xóa.'),
+        title: Text('delete_deck_dialog_title'.tr),
+        content: Text('delete_deck_confirm_msg'.trParams({'name': deckName})),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -89,8 +82,8 @@ class HomeController extends GetxController {
     if (confirm == true) {
       await _firestoreService.deleteDeck(deckId);
       Get.snackbar(
-        'Đã xóa',
-        'Bài học "$deckName" đã xóa',
+        'deleted'.tr,
+        'deck_deleted_msg'.trParams({'name': deckName}),
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.withAlpha(204),
         colorText: Colors.white,
@@ -104,50 +97,6 @@ class HomeController extends GetxController {
     Get.toNamed(
       Routes.DECK_DETAIL,
       arguments: {'deckId': deckId, 'deckName': deckName},
-    );
-  }
-
-  /// Build deck creation/edit dialog
-  Widget _buildDeckDialog({required bool isEdit}) {
-    return AlertDialog(
-      title: Text(isEdit ? 'Sửa bài học' : 'Tạo bài học mới'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: nameController,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Tên bài học',
-              hintText: 'VD: Từ vựng Unit 1',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: descriptionController,
-            maxLines: 2,
-            decoration: InputDecoration(
-              labelText: 'Mô tả (tùy chọn)',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(result: false),
-          child: const Text('Hủy'),
-        ),
-        ElevatedButton(
-          onPressed: () => Get.back(result: true),
-          child: Text(isEdit ? 'Lưu' : 'Tạo'),
-        ),
-      ],
     );
   }
 }

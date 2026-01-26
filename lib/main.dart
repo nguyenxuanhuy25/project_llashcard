@@ -7,8 +7,9 @@ import 'app/routes/app_routes.dart';
 import 'app/services/database_service.dart';
 import 'app/services/auth_service.dart';
 import 'app/services/firestore_service.dart';
+import 'app/services/storage_service.dart';
 import 'shared/theme/app_theme.dart';
-
+import 'app/translations/app_translations.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -21,9 +22,7 @@ void main() async {
   await Get.putAsync(() => DatabaseService().init());
   Get.put(AuthService());
   Get.put(FirestoreService());
-
-  // Initialize notification service
-  await Get.putAsync(() async {});
+  Get.put(StorageService());
 
   runApp(const QuizMasterApp());
 }
@@ -41,6 +40,9 @@ class QuizMasterApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'QuizMaster',
       debugShowCheckedModeBanner: false,
+      translations: AppTranslations(),
+      locale: const Locale('en', 'US'),
+      fallbackLocale: const Locale('en', 'US'),
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
@@ -169,7 +171,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Học thông minh, nhớ lâu hơn',
+                        'smart_learning'.tr,
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.white.withOpacity(0.8),

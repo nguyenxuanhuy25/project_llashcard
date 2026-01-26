@@ -8,14 +8,13 @@ import '../../data/models/flashcard_model.dart';
 import '../../data/repositories/deck_repository.dart';
 import '../../data/repositories/flashcard_repository.dart';
 
-/// Controller for Study page - handles flashcard studying with spaced repetition
 class StudyController extends GetxController {
   DeckRepository get _deckRepo => Get.find<DatabaseService>().deckRepository;
   FlashcardRepository get _flashcardRepo =>
       Get.find<DatabaseService>().flashcardRepository;
 
-  String? deckId; // Can be String (Firestore) or null
-  String deckName = 'Study Session';
+  String? deckId;
+  String deckName = 'study_session'.tr;
   final Rx<DeckModel?> deck = Rx<DeckModel?>(null);
   final RxList<FlashcardModel> cards = <FlashcardModel>[].obs;
   final RxInt currentIndex = 0.obs;
@@ -32,7 +31,7 @@ class StudyController extends GetxController {
     super.onInit();
     final args = Get.arguments as Map<String, dynamic>?;
     deckId = args?['deckId']?.toString();
-    deckName = args?['deckName'] ?? 'Study Session';
+    deckName = args?['deckName'] ?? 'study_session'.tr;
 
     // Check if cards are passed directly (from Firestore)
     final passedCards = args?['cards'] as List<Map<String, dynamic>>?;
@@ -49,11 +48,10 @@ class StudyController extends GetxController {
     super.onClose();
   }
 
-  /// Load cards passed directly from navigation arguments (Firestore)
   void _loadFromPassedCards(List<Map<String, dynamic>> passedCards) {
     final flashcards = passedCards
         .map((data) => FlashcardModel(
-              id: data['id'].hashCode, // Convert String id to int hash
+              id: data['id'].hashCode,
               deckId: deckId.hashCode,
               frontText: data['frontText'] ?? '',
               backText: data['backText'] ?? '',
@@ -144,8 +142,8 @@ class StudyController extends GetxController {
     isFlipped.value = false;
     isShuffled.value = true;
     Get.snackbar(
-      'Shuffled',
-      'Cards have been shuffled',
+      'shuffled'.tr,
+      'cards_shuffled'.tr,
       snackPosition: SnackPosition.TOP,
       backgroundColor: Colors.blue.withOpacity(0.8),
       colorText: Colors.white,
@@ -221,16 +219,17 @@ class StudyController extends GetxController {
           children: [
             Icon(Icons.celebration, color: Colors.amber[600], size: 32),
             const SizedBox(width: 12),
-            const Text('Session Complete!'),
+            Text('session_complete'.tr),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('You reviewed all ${cards.length} cards.'),
+            Text('reviewed_all_cards'
+                .trParams({'count': cards.length.toString()})),
             const SizedBox(height: 16),
-            const Text('What would you like to do next?'),
+            Text('study_next_prompt'.tr),
           ],
         ),
         actions: [
@@ -239,21 +238,21 @@ class StudyController extends GetxController {
               Get.back();
               Get.back();
             },
-            child: const Text('Back to Deck'),
+            child: Text('back_to_deck'.tr),
           ),
           ElevatedButton(
             onPressed: () {
               Get.back();
               restartSession();
             },
-            child: const Text('Study Again'),
+            child: Text('study_again'.tr),
           ),
           ElevatedButton(
             onPressed: () {
               Get.back();
               shuffleCards();
             },
-            child: const Text('Shuffle & Study'),
+            child: Text('shuffle_study'.tr),
           ),
         ],
       ),

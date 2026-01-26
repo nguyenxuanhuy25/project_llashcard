@@ -73,7 +73,7 @@ class StudyPage extends GetView<StudyController> {
           IconButton(
             onPressed: () => Get.back(),
             icon: const Icon(Icons.close),
-            tooltip: 'Exit (Esc)',
+            tooltip: 'exit_esc'.tr,
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -83,7 +83,7 @@ class StudyPage extends GetView<StudyController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    deck?.name ?? 'Study Session',
+                    deck?.name ?? 'study_session'.tr,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -106,7 +106,7 @@ class StudyPage extends GetView<StudyController> {
                           ? Theme.of(context).colorScheme.primary
                           : null,
                     ),
-                    tooltip: 'Shuffle',
+                    tooltip: 'shuffle_tooltip'.tr,
                   ),
                   IconButton(
                     onPressed: controller.toggleAutoPlay,
@@ -118,13 +118,14 @@ class StudyPage extends GetView<StudyController> {
                           ? Theme.of(context).colorScheme.primary
                           : null,
                     ),
-                    tooltip:
-                        controller.isAutoPlaying.value ? 'Pause' : 'Auto-play',
+                    tooltip: controller.isAutoPlaying.value
+                        ? 'pause_tooltip'.tr
+                        : 'auto_play_tooltip'.tr,
                   ),
                   IconButton(
                     onPressed: controller.restartSession,
                     icon: const Icon(Icons.refresh),
-                    tooltip: 'Restart',
+                    tooltip: 'restart_tooltip'.tr,
                   ),
                 ],
               )),
@@ -166,7 +167,7 @@ class StudyPage extends GetView<StudyController> {
   Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Text(
-        'No cards to study',
+        'no_cards_to_study'.tr,
         style: Theme.of(context).textTheme.headlineSmall,
       ),
     );
@@ -203,7 +204,7 @@ class StudyPage extends GetView<StudyController> {
                     context,
                     key: const ValueKey('back'),
                     text: card.backText,
-                    label: 'ANSWER',
+                    label: 'answer_label_caps'.tr,
                     isBack: true,
                     imageBase64: card.imageBase64,
                     options: card.options,
@@ -212,7 +213,7 @@ class StudyPage extends GetView<StudyController> {
                     context,
                     key: const ValueKey('front'),
                     text: card.frontText,
-                    label: 'QUESTION',
+                    label: 'question_label_caps'.tr,
                     isBack: false,
                     imageBase64: card.imageBase64,
                   ),
@@ -338,7 +339,7 @@ class StudyPage extends GetView<StudyController> {
                 // Hint
                 if (!isBack)
                   Text(
-                    'Click or press Space to flip',
+                    'flip_hint'.tr,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -368,14 +369,14 @@ class StudyPage extends GetView<StudyController> {
                         ? controller.previousCard
                         : null,
                     icon: const Icon(Icons.arrow_back),
-                    tooltip: 'Previous (←)',
+                    tooltip: 'prev_hint'.tr,
                     iconSize: 28,
                   )),
               const SizedBox(width: 16),
               ElevatedButton.icon(
                 onPressed: controller.flipCard,
                 icon: const Icon(Icons.flip),
-                label: const Text('Flip Card'),
+                label: Text('flip_card'.tr),
                 style: ElevatedButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -388,7 +389,7 @@ class StudyPage extends GetView<StudyController> {
                         ? controller.nextCard
                         : null,
                     icon: const Icon(Icons.arrow_forward),
-                    tooltip: 'Next (→)',
+                    tooltip: 'next_hint'.tr,
                     iconSize: 28,
                   )),
             ],
@@ -402,7 +403,7 @@ class StudyPage extends GetView<StudyController> {
             return Column(
               children: [
                 Text(
-                  'How well did you know this?',
+                  'rate_prompt'.tr,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 12),
@@ -411,7 +412,7 @@ class StudyPage extends GetView<StudyController> {
                   children: [
                     _buildRatingButton(
                       context,
-                      label: 'Hard',
+                      label: 'hard'.tr,
                       shortcut: '1',
                       color: Colors.red,
                       onPressed: () => controller.rateCard(CardDifficulty.hard),
@@ -419,7 +420,7 @@ class StudyPage extends GetView<StudyController> {
                     const SizedBox(width: 16),
                     _buildRatingButton(
                       context,
-                      label: 'Medium',
+                      label: 'medium'.tr,
                       shortcut: '2',
                       color: Colors.orange,
                       onPressed: () =>
@@ -428,7 +429,7 @@ class StudyPage extends GetView<StudyController> {
                     const SizedBox(width: 16),
                     _buildRatingButton(
                       context,
-                      label: 'Easy',
+                      label: 'easy'.tr,
                       shortcut: '3',
                       color: Colors.green,
                       onPressed: () => controller.rateCard(CardDifficulty.easy),

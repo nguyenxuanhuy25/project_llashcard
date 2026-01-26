@@ -15,7 +15,7 @@ class ExamSubmissionsPage extends GetView<ExamController> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title ?? 'Bài làm học sinh'),
+        title: Text(title ?? 'student_submissions'.tr),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: controller.getSubmissions(examId),
@@ -32,7 +32,7 @@ class ExamSubmissionsPage extends GetView<ExamController> {
                   Icon(Icons.inbox_outlined, size: 80, color: Colors.grey[400]),
                   const SizedBox(height: 16),
                   Text(
-                    'Chưa có học sinh nào nộp bài',
+                    'no_submissions'.tr,
                     style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                 ],
@@ -102,7 +102,7 @@ class ExamSubmissionsPage extends GetView<ExamController> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$correctCount/$totalCount câu đúng'),
+            Text('$correctCount/$totalCount ${'correct_answers'.tr}'),
             if (submittedAt != null)
               Text(
                 _formatTime(submittedAt.toDate()),
@@ -156,19 +156,19 @@ class ExamSubmissionsPage extends GetView<ExamController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Câu ${idx + 1}: ${answer['question']}',
+                      '${'question_label'.tr} ${idx + 1}: ${answer['question']}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Trả lời: ${answer['userAnswer'].isEmpty ? "(Bỏ trống)" : answer['userAnswer']}',
+                      '${'answer_label'.tr}: ${answer['userAnswer'].isEmpty ? "empty".tr : answer['userAnswer']}',
                       style: TextStyle(
                         color: isCorrect ? Colors.green : Colors.red,
                       ),
                     ),
                     if (!isCorrect)
                       Text(
-                        'Đáp án đúng: ${answer['correctAnswer']}',
+                        '${'correct_answer_label'.tr}: ${answer['correctAnswer']}',
                         style: const TextStyle(color: Colors.green),
                       ),
                   ],

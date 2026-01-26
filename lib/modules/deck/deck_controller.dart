@@ -61,7 +61,7 @@ class DeckController extends GetxController {
     super.onInit();
     final args = Get.arguments as Map<String, dynamic>?;
     deckId = args?['deckId'] ?? '';
-    deckName = args?['deckName'] ?? 'Bài học';
+    deckName = args?['deckName'] ?? 'decks'.tr;
   }
 
   @override
@@ -132,8 +132,8 @@ class DeckController extends GetxController {
         options: options,
       );
       Get.snackbar(
-        'Thành công',
-        'Đã thêm thẻ',
+        'success'.tr,
+        'card_added'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.green.withAlpha(204),
         colorText: Colors.white,
@@ -186,8 +186,8 @@ class DeckController extends GetxController {
         options: finalOptions,
       );
       Get.snackbar(
-        'Thành công',
-        'Đã cập nhật thẻ',
+        'success'.tr,
+        'card_updated'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.blue.withAlpha(204),
         colorText: Colors.white,
@@ -199,17 +199,17 @@ class DeckController extends GetxController {
   Future<void> deleteFlashcard(String cardId) async {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Xóa thẻ'),
-        content: const Text('Bạn có chắc muốn xóa thẻ này?'),
+        title: Text('delete_card'.tr),
+        content: Text('confirm_delete_card'.tr),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Hủy'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text('delete'.tr),
           ),
         ],
       ),
@@ -218,8 +218,8 @@ class DeckController extends GetxController {
     if (confirm == true) {
       await _firestoreService.deleteFlashcard(deckId, cardId);
       Get.snackbar(
-        'Đã xóa',
-        'Thẻ đã được xóa',
+        'deleted'.tr,
+        'card_deleted'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.withAlpha(204),
         colorText: Colors.white,
@@ -230,7 +230,7 @@ class DeckController extends GetxController {
   /// Start study mode with flashcards
   void startStudy(List<Map<String, dynamic>> cards) {
     if (cards.isEmpty) {
-      Get.snackbar('Thông báo', 'Chưa có thẻ nào để học',
+      Get.snackbar('info'.tr, 'no_cards_to_study'.tr,
           snackPosition: SnackPosition.TOP);
       return;
     }
@@ -246,7 +246,7 @@ class DeckController extends GetxController {
         allCards.where((card) => selectedCardIds.contains(card['id'])).toList();
 
     if (selectedCards.isEmpty) {
-      Get.snackbar('Thông báo', 'Chưa chọn thẻ nào để học',
+      Get.snackbar('info'.tr, 'no_selected_cards_to_study'.tr,
           snackPosition: SnackPosition.TOP);
       return;
     }
@@ -259,7 +259,7 @@ class DeckController extends GetxController {
   /// Build flashcard dialog
   Widget _buildFlashcardDialog({required bool isEdit}) {
     return AlertDialog(
-      title: Text(isEdit ? 'Sửa thẻ' : 'Thêm thẻ mới'),
+      title: Text(isEdit ? 'edit_card'.tr : 'add_new_card'.tr),
       content: SizedBox(
         width: 350, // Finite width helps avoid layout errors in Dialogs
         child: SingleChildScrollView(
@@ -270,8 +270,8 @@ class DeckController extends GetxController {
                 controller: frontController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  labelText: 'Mặt trước (Câu hỏi)',
-                  hintText: 'VD: Apple',
+                  labelText: 'front_side_label'.tr,
+                  hintText: 'front_side_hint'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -281,8 +281,8 @@ class DeckController extends GetxController {
               TextField(
                 controller: backController,
                 decoration: InputDecoration(
-                  labelText: 'Mặt sau (Câu trả lời)',
-                  hintText: 'VD: Quả táo',
+                  labelText: 'back_side_label'.tr,
+                  hintText: 'back_side_hint'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -309,14 +309,14 @@ class DeckController extends GetxController {
                       TextButton.icon(
                         onPressed: removeImage,
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        label: const Text('Xóa ảnh',
-                            style: TextStyle(color: Colors.red)),
+                        label: Text('remove_image'.tr,
+                            style: const TextStyle(color: Colors.red)),
                       ),
                     ] else
                       OutlinedButton.icon(
                         onPressed: pickImage,
                         icon: const Icon(Icons.image),
-                        label: const Text('Thêm hình ảnh'),
+                        label: Text('add_image'.tr),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                         ),
@@ -327,8 +327,8 @@ class DeckController extends GetxController {
               const SizedBox(height: 16),
               // MCQ Toggle
               Obx(() => SwitchListTile(
-                    title: const Text('Chế độ trắc nghiệm'),
-                    subtitle: const Text('Nhập thêm các đáp án sai'),
+                    title: Text('multiple_choice_mode'.tr),
+                    subtitle: Text('mc_subtitle'.tr),
                     value: isMultipleChoice.value,
                     onChanged: (v) => isMultipleChoice.value = v,
                     contentPadding: EdgeInsets.zero,
@@ -337,11 +337,14 @@ class DeckController extends GetxController {
                   ? Column(
                       children: [
                         const SizedBox(height: 8),
-                        _buildOptionField(option2Controller, 'Đáp án B (sai)'),
+                        _buildOptionField(
+                            option2Controller, 'option_b_hint'.tr),
                         const SizedBox(height: 12),
-                        _buildOptionField(option3Controller, 'Đáp án C (sai)'),
+                        _buildOptionField(
+                            option3Controller, 'option_c_hint'.tr),
                         const SizedBox(height: 12),
-                        _buildOptionField(option4Controller, 'Đáp án D (sai)'),
+                        _buildOptionField(
+                            option4Controller, 'option_d_hint'.tr),
                       ],
                     )
                   : const SizedBox.shrink()),
@@ -352,11 +355,11 @@ class DeckController extends GetxController {
       actions: [
         TextButton(
           onPressed: () => Get.back(result: false),
-          child: const Text('Hủy'),
+          child: Text('cancel'.tr),
         ),
         ElevatedButton(
           onPressed: () => Get.back(result: true),
-          child: Text(isEdit ? 'Lưu' : 'Thêm'),
+          child: Text(isEdit ? 'save'.tr : 'add'.tr),
         ),
       ],
     );

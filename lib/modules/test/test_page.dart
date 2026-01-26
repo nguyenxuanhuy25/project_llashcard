@@ -159,7 +159,7 @@ class TestPage extends GetView<TestController> {
     return Obx(() {
       final card = controller.currentCard;
       if (card == null) {
-        return const Center(child: Text('Không có thẻ'));
+        return Center(child: Text('no_cards_err'.tr));
       }
 
       return SingleChildScrollView(
@@ -257,7 +257,7 @@ class TestPage extends GetView<TestController> {
               child: OutlinedButton.icon(
                 onPressed: controller.skipCard,
                 icon: const Icon(Icons.skip_next),
-                label: const Text('Bỏ qua'),
+                label: Text('skip'.tr),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -269,7 +269,7 @@ class TestPage extends GetView<TestController> {
               child: ElevatedButton.icon(
                 onPressed: controller.checkAnswer,
                 icon: const Icon(Icons.check),
-                label: const Text('Kiểm tra'),
+                label: Text('check'.tr),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -482,7 +482,8 @@ class TestPage extends GetView<TestController> {
                   child: OutlinedButton.icon(
                     onPressed: controller.studyWrongAnswers,
                     icon: const Icon(Icons.refresh),
-                    label: Text('Ôn lại ${controller.incorrectCount} từ sai'),
+                    label: Text('review_wrong'.trParams(
+                        {'count': controller.incorrectCount.toString()})),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
@@ -496,7 +497,7 @@ class TestPage extends GetView<TestController> {
                 child: ElevatedButton.icon(
                   onPressed: controller.restart,
                   icon: const Icon(Icons.replay),
-                  label: const Text('Làm lại bài kiểm tra'),
+                  label: Text('retake_test'.tr),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
@@ -507,7 +508,7 @@ class TestPage extends GetView<TestController> {
 
               TextButton(
                 onPressed: controller.goBack,
-                child: const Text('Quay về'),
+                child: Text('back'.tr),
               ).animate().fadeIn(delay: 500.ms),
             ],
           ),

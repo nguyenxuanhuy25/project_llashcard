@@ -33,12 +33,12 @@ class DeckPage extends GetView<DeckController> {
                   Icon(Icons.style_outlined, size: 80, color: Colors.grey[400]),
                   const SizedBox(height: 16),
                   Text(
-                    'Chưa có thẻ nào',
+                    'no_cards'.tr,
                     style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Nhấn + để thêm thẻ mới',
+                    'add_card_hint'.tr,
                     style: TextStyle(color: Colors.grey[500]),
                   ),
                 ],
@@ -112,8 +112,8 @@ class DeckPage extends GetView<DeckController> {
                     size: 20),
                 label: Text(
                   hasSelection
-                      ? 'Học $selectedCount thẻ đã chọn'
-                      : 'Học tất cả (${cards.length} thẻ)',
+                      ? '${'study_selected'.tr} ($selectedCount)'
+                      : '${'study_all'.tr} (${cards.length})',
                   style: const TextStyle(fontSize: 14),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -144,7 +144,7 @@ class DeckPage extends GetView<DeckController> {
                   color: hasSelection ? Colors.red[400] : Colors.grey[600],
                   size: 22,
                 ),
-                tooltip: hasSelection ? 'Bỏ chọn tất cả' : 'Chọn tất cả',
+                tooltip: hasSelection ? 'deselect_all'.tr : 'select_all'.tr,
               ),
             ),
           ],
@@ -220,23 +220,23 @@ class DeckPage extends GetView<DeckController> {
             }
           },
           itemBuilder: (context) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit, size: 20),
-                  SizedBox(width: 8),
-                  Text('Sửa'),
+                  const Icon(Icons.edit, size: 20),
+                  const SizedBox(width: 8),
+                  Text('edit'.tr),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete, color: Colors.red, size: 20),
-                  SizedBox(width: 8),
-                  Text('Xóa', style: TextStyle(color: Colors.red)),
+                  const Icon(Icons.delete, color: Colors.red, size: 20),
+                  const SizedBox(width: 8),
+                  Text('delete'.tr, style: const TextStyle(color: Colors.red)),
                 ],
               ),
             ),

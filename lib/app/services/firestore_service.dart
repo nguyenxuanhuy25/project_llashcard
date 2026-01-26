@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'auth_service.dart';
+import 'storage_service.dart';
 
 /// Service for Firestore operations
 class FirestoreService extends GetxService {
@@ -256,18 +257,33 @@ class FirestoreService extends GetxService {
 
   /// Post announcement to classroom
   Future<void> postAnnouncement(
-      String classroomId, String title, String content) async {
-    await _classroomsCollection
-        .doc(classroomId)
-        .collection('announcements')
-        .add({
+    String classroomId,
+    String title,
+    String content, {
+    List<String>? imageUrls,
+    List<Map<String, dynamic>>? attachments,
+  }) async {
+    final data = <String, dynamic>{
       'title': title,
       'content': content,
       'createdBy': _authService.uid,
       'createdByName': _authService.fullName,
       'createdByAvatar': _authService.avatarBase64,
       'createdAt': FieldValue.serverTimestamp(),
-    });
+    };
+
+    if (imageUrls != null && imageUrls.isNotEmpty) {
+      data['imageUrls'] = imageUrls;
+    }
+
+    if (attachments != null && attachments.isNotEmpty) {
+      data['attachments'] = attachments;
+    }
+
+    await _classroomsCollection
+        .doc(classroomId)
+        .collection('announcements')
+        .add(data);
   }
 
   /// Get announcements stream
@@ -282,6 +298,45 @@ class FirestoreService extends GetxService {
   /// Delete announcement
   Future<void> deleteAnnouncement(
       String classroomId, String announcementId) async {
+    // Get announcement data to retrieve file URLs
+    final doc = await _classroomsCollection
+        .doc(classroomId)
+        .collection('announcements')
+        .doc(announcementId)
+        .get();
+
+    if (doc.exists) {
+      final data = doc.data();
+      final allUrls = <String>[];
+
+      // Collect image URLs
+      if (data?['imageUrls'] != null) {
+        allUrls.addAll(List<String>.from(data!['imageUrls']));
+      }
+
+      // Collect attachment URLs
+      if (data?['attachments'] != null) {
+        final attachments =
+            List<Map<String, dynamic>>.from(data!['attachments']);
+        for (final attachment in attachments) {
+          if (attachment['url'] != null) {
+            allUrls.add(attachment['url'] as String);
+          }
+        }
+      }
+
+      // Delete files from Storage
+      if (allUrls.isNotEmpty) {
+        try {
+          final storageService = Get.find<StorageService>();
+          await storageService.deleteFiles(allUrls);
+        } catch (e) {
+          // Continue even if file deletion fails
+        }
+      }
+    }
+
+    // Delete the announcement document
     await _classroomsCollection
         .doc(classroomId)
         .collection('announcements')

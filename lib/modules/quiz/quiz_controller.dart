@@ -149,16 +149,17 @@ class QuizController extends GetxController {
               size: 32,
             ),
             const SizedBox(width: 12),
-            const Text('Kết quả Quiz!'),
+            Text('quiz_results'.tr),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Điểm số: ${score.value}/${cards.length}'),
+            Text('${'score'.tr}: ${score.value}/${cards.length}'),
             const SizedBox(height: 8),
-            Text('Tỷ lệ đúng: ${scorePercentage.toStringAsFixed(0)}%'),
+            Text(
+                '${'correct_ratio'.tr}: ${scorePercentage.toStringAsFixed(0)}%'),
             const SizedBox(height: 16),
             Text(
               scorePercentage >= 80
@@ -176,14 +177,14 @@ class QuizController extends GetxController {
               Get.back();
               Get.back();
             },
-            child: const Text('Về Deck'),
+            child: Text('back_to_deck'.tr),
           ),
           ElevatedButton(
             onPressed: () {
               Get.back();
               restart();
             },
-            child: const Text('Làm lại'),
+            child: Text('retry'.tr),
           ),
         ],
       ),
