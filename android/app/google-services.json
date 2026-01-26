@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "423026994714",
+    "project_id": "flashcard-classroom",
+    "storage_bucket": "flashcard-classroom.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423026994714:android:3f1e4fc9ac32c507a5aba3",
+        "android_client_info": {
+          "package_name": "com.example.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADUtGYILgMa3CQpVWMS7MyGJqRZW_kJdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
