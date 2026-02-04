@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:csv/csv.dart';
 import 'dart:convert';
 import 'dart:io';
 import '../../app/services/firestore_service.dart';
@@ -254,6 +256,60 @@ class DeckController extends GetxController {
       'deckId': deckId,
       'cards': selectedCards,
     });
+  }
+
+  /// Import cards from CSV to current deck
+  Future<void> importCardsFromCSV() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['csv'],
+      );
+
+      if (result == null || result.files.single.path == null) return;
+
+      final file = File(result.files.single.path!);
+      final input = file.openRead();
+      final fields = await input
+          .transform(utf8.decoder)
+          .transform(const CsvToListConverter())
+          .toList();
+
+      if (fields.isEmpty) return;
+
+      int count = 0;
+      for (final row in fields) {
+        if (row.length >= 2) {
+          final front = row[0].toString().trim();
+          final back = row[1].toString().trim();
+
+          if (front.isNotEmpty && back.isNotEmpty) {
+            await _firestoreService.addFlashcard(
+              deckId: deckId,
+              frontText: front,
+              backText: back,
+            );
+            count++;
+          }
+        }
+      }
+
+      Get.snackbar(
+        'success'.tr,
+        'import_success'.trParams({'count': count.toString()}),
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.green.withAlpha(204),
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'error'.tr,
+        'import_error'.trParams({'error': e.toString()}),
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red.withAlpha(204),
+        colorText: Colors.white,
+      );
+    }
   }
 
   /// Build flashcard dialog

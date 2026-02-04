@@ -15,6 +15,13 @@ class DeckPage extends GetView<DeckController> {
       appBar: AppBar(
         title: Text(controller.deckName),
         centerTitle: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.upload_file),
+            onPressed: controller.importCardsFromCSV,
+            tooltip: 'import_csv'.tr,
+          ),
+        ],
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: controller.flashcardsStream,

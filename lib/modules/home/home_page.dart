@@ -143,6 +143,20 @@ class HomePage extends GetView<HomeController> {
                           backgroundColor: Colors.indigo,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      // Import CSV button
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          controller.importDeckFromCSV();
+                        },
+                        icon: const Icon(Icons.upload_file, size: 18),
+                        label: Text('import_csv'.tr),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(42),
+                          backgroundColor: Colors.teal,
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       const Divider(),
                       const SizedBox(height: 16),

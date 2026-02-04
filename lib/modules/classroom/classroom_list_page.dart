@@ -281,7 +281,7 @@ class ClassroomListPage extends GetView<ClassroomController> {
                             onPressed: () =>
                                 _showStudentsList(context, classroomId, name),
                             icon: const Icon(Icons.people, size: 18),
-                            label: Text('$studentCount ${'hs'.tr}'),
+                            label: Text('$studentCount ${'students'.tr}'),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
